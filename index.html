@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BEAT NICKY IN PING PONGLE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --board:      #2a0808;
+    --chalk:      #f5e9df;
+    --chalk-dim:  #d8b3a6;
+    --line:       #6b2a2a;
+    --correct:    #79c99e;
+    --correct-bg: #1f3b2c;
+    --amber:      #f2c14e;
+    --miss:       #ff7a52;
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background-color:#4a0505;
+    background-image:
+      repeating-linear-gradient(135deg, rgba(0,0,0,0.09) 0px, rgba(0,0,0,0.09) 1px, transparent 1px, transparent 4px),
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 5px),
+      url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNjAnIGhlaWdodD0nNjAnPgo8dGV4dCB4PSc0JyB5PScyMicgZm9udC1mYW1pbHk9J1NwYWNlIE1vbm8sIG1vbm9zcGFjZScgZm9udC1zaXplPSc3JyBmb250LXdlaWdodD0nNzAwJyBmaWxsPScjN2QwYTBhJyB0cmFuc2Zvcm09J3JvdGF0ZSgtMTQgNDAgMTgpJz5CbG9jazRQcmV6PC90ZXh0Pgo8dGV4dCB4PSc4NCcgeT0nNTInIGZvbnQtZmFtaWx5PSdTcGFjZSBNb25vLCBtb25vc3BhY2UnIGZvbnQtc2l6ZT0nNycgZm9udC13ZWlnaHQ9JzcwMCcgZmlsbD0nIzdkMGEwYScgdHJhbnNmb3JtPSdyb3RhdGUoLTE0IDEyMCA0OCknPkJsb2NrNFByZXo8L3RleHQ+Cjwvc3ZnPg==");
+    background-repeat:repeat, repeat, repeat;
+    background-size:5px 5px, 6px 6px, 160px 60px;
+    color:var(--chalk);
+    font-family:'Space Mono', monospace;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:32px 14px 50px;
+  }
+
+  .wrap{ width:100%; max-width:720px; }
+
+  header{ text-align:center; margin-bottom:20px; }
+
+  h1{
+    font-family:'Anton', sans-serif;
+    font-size:clamp(26px, 7vw, 42px);
+    letter-spacing:1.5px;
+    margin:0;
+    color:var(--chalk);
+    text-shadow: 0 0 1px rgba(255,255,255,0.4), 0 3px 0 rgba(0,0,0,0.35);
+    -webkit-text-stroke: 1px rgba(255,255,255,0.08);
+  }
+
+  .subtitle{
+    color:var(--chalk-dim);
+    font-size:13px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    margin-top:6px;
+  }
+
+  .panel{
+    background:rgba(0,0,0,0.18);
+    border:1px dashed var(--line);
+    border-radius:10px;
+    padding:24px;
+    text-align:center;
+  }
+
+  /* ---- Intro screen ---- */
+  #introScreen .nicky-avatar{
+    width:96px; height:96px;
+    margin:0 auto 18px;
+    border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #ffd98f, #d99a3f 70%);
+    border:3px solid var(--amber);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Anton', sans-serif;
+    font-size:38px;
+    color:#3a1f05;
+    box-shadow: 0 0 0 6px rgba(242,193,78,0.12);
+  }
+
+  .speech-bubble{
+    position:relative;
+    background:var(--board);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:16px 20px;
+    font-size:15px;
+    line-height:1.5;
+    max-width:420px;
+    margin:0 auto 22px;
+  }
+  .speech-bubble::after{
+    content:'';
+    position:absolute;
+    top:-9px; left:50%;
+    transform:translateX(-50%);
+    border-width:0 9px 9px 9px;
+    border-style:solid;
+    border-color:transparent transparent var(--board) transparent;
+  }
+
+  button.primary{
+    font-family:'Anton', sans-serif;
+    letter-spacing:1px;
+    background:var(--amber);
+    color:#1c1405;
+    border:none;
+    border-radius:6px;
+    padding:12px 26px;
+    font-size:16px;
+    cursor:pointer;
+  }
+  button.primary:hover{ filter:brightness(1.08); }
+
+  /* ---- Game screen ---- */
+  .scoreboard{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:'Anton', sans-serif;
+    font-size:20px;
+    letter-spacing:1px;
+    margin-bottom:12px;
+    padding:0 6px;
+  }
+  .scoreboard .you{ color:var(--correct); }
+  .scoreboard .nicky{ color:var(--miss); }
+  .scoreboard .vs{ color:var(--chalk-dim); font-family:'Space Mono', monospace; font-size:12px; }
+
+  #pongCanvas{
+    width:100%;
+    display:block;
+    background:var(--board);
+    border:2px dashed var(--line);
+    border-radius:10px;
+    touch-action:none;
+    cursor:none;
+  }
+
+  #commentary{
+    min-height:22px;
+    text-align:center;
+    margin-top:10px;
+    font-size:13px;
+    color:var(--amber);
+    letter-spacing:0.5px;
+  }
+
+  .hint{
+    text-align:center;
+    color:var(--chalk-dim);
+    font-size:12px;
+    margin-top:6px;
+  }
+
+  /* ---- End screen ---- */
+  #endScreen strong{
+    display:block;
+    font-family:'Anton', sans-serif;
+    font-size:26px;
+    letter-spacing:1px;
+    color:var(--correct);
+    margin-bottom:8px;
+  }
+  #endScreen.nicky-won strong{ color:var(--miss); }
+  #endScreen span{ color:var(--chalk-dim); font-size:14px; }
+  #endScreen button{ margin-top:18px; }
+  #endScreen button + button{ margin-left:10px; }
+
+  .hidden{ display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>BEAT NICKY IN PING PONGLE</h1>
+    <div class="subtitle">first to 7 wins</div>
+  </header>
+
+  <div id="introScreen" class="panel">
+    <div class="nicky-avatar">N</div>
+    <div class="speech-bubble">
+      "I'm Nicky and I'm so talented. Do you want to play ping pong?"
+    </div>
+    <button class="primary" id="startBtn">LET'S PLAY</button>
+  </div>
+
+  <div id="gameScreen" class="hidden">
+    <div class="scoreboard">
+      <span class="you" id="youScore">YOU: 0</span>
+      <span class="vs">VS</span>
+      <span class="nicky" id="nickyScore">NICKY: 0</span>
+    </div>
+    <canvas id="pongCanvas" width="700" height="420"></canvas>
+    <div id="commentary"></div>
+    <div class="hint">Move your mouse (or finger) up and down over the table to control your paddle.</div>
+  </div>
+
+  <div id="endScreen" class="panel hidden">
+    <strong id="endTitle"></strong>
+    <span id="endSub"></span>
+    <br>
+    <button class="primary" id="playAgainBtn">PLAY AGAIN</button>
+    <button class="primary" id="shareResultBtn">SHARE RESULTS</button>
+    <div id="shareConfirm" class="hint"></div>
+  </div>
+
+</div>
+
+<script>
+/* ---------- Screens ---------- */
+const introScreen = document.getElementById('introScreen');
+const gameScreen = document.getElementById('gameScreen');
+const endScreen = document.getElementById('endScreen');
+const startBtn = document.getElementById('startBtn');
+const playAgainBtn = document.getElementById('playAgainBtn');
+const shareResultBtn = document.getElementById('shareResultBtn');
+const shareConfirm = document.getElementById('shareConfirm');
+const youScoreEl = document.getElementById('youScore');
+const nickyScoreEl = document.getElementById('nickyScore');
+const commentaryEl = document.getElementById('commentary');
+const endTitle = document.getElementById('endTitle');
+const endSub = document.getElementById('endSub');
+
+/* ---------- Canvas setup ---------- */
+const canvas = document.getElementById('pongCanvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+const PADDLE_W = 12, PADDLE_H = 78;
+const BALL_R = 7;
+const WIN_SCORE = 7;
+
+let youY = H/2 - PADDLE_H/2;
+let nickyY = H/2 - PADDLE_H/2;
+let ball = { x: W/2, y: H/2, vx: 0, vy: 0 };
+
+let youScore = 0, nickyScore = 0;
+let running = false;
+let rafId = null;
+
+/* Nicky's deliberately bad "AI" */
+let nickyTargetY = H/2 - PADDLE_H/2;
+let nickyNextUpdate = 0;
+let nickyMaxSpeed = 2.6;
+let nickyFrozen = false;
+
+const NICKY_MISS_LINES = [
+  "Nicky whiffs it completely.",
+  "Nicky trips over his own feet.",
+  "Nicky blinked at the wrong time.",
+  "Nicky forgot how paddles work.",
+  "Nicky's already sweating.",
+  "Nicky just stared at it.",
+  "Nicky says that one didn't count.",
+  "Nicky was talking, not watching.",
+  "Nicky panics and swings early.",
+  "Nicky's \"talent\" is nowhere to be found."
+];
+const PLAYER_MISS_LINES = [
+  "Wait — you actually missed one?",
+  "Nicky can't believe HE scored.",
+  "Nicky does a little celebration dance.",
+  "Even a broken clock is right twice a day."
+];
+
+function showCommentary(text){
+  commentaryEl.textContent = text;
+  clearTimeout(showCommentary._t);
+  showCommentary._t = setTimeout(() => { commentaryEl.textContent = ''; }, 1800);
+}
+
+/* ---------- Mouse / touch control ---------- */
+function setYouY(clientY){
+  const rect = canvas.getBoundingClientRect();
+  const scale = H / rect.height;
+  let y = (clientY - rect.top) * scale - PADDLE_H/2;
+  y = Math.max(0, Math.min(H - PADDLE_H, y));
+  youY = y;
+}
+canvas.addEventListener('mousemove', (e) => setYouY(e.clientY));
+canvas.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  if(e.touches[0]) setYouY(e.touches[0].clientY);
+}, { passive:false });
+
+/* ---------- Ball / round management ---------- */
+function serveBall(towardPlayer){
+  ball.x = W/2;
+  ball.y = H/2;
+  const angle = (Math.random() * 1.2 - 0.6); // radians, mild vertical variety
+  const speed = 4.2;
+  ball.vx = (towardPlayer ? -1 : 1) * speed * Math.cos(angle);
+  ball.vy = speed * Math.sin(angle) * 1.6;
+}
+
+function resetNickyBrain(){
+  nickyTargetY = nickyY;
+  nickyNextUpdate = 0;
+  nickyFrozen = false;
+}
+
+/* ---------- Nicky's AI: slow, error-prone, occasionally frozen ---------- */
+function updateNickyBrain(now){
+  if(now >= nickyNextUpdate){
+    const roll = Math.random();
+    if(roll < 0.18){
+      // Total blunder — targets a wildly wrong spot.
+      nickyTargetY = Math.random() * (H - PADDLE_H);
+      nickyFrozen = false;
+    } else if(roll < 0.32){
+      // Hesitates / freezes for this cycle.
+      nickyFrozen = true;
+    } else {
+      // "Sees" the ball but misjudges it with a chunky error margin.
+      const errorMargin = (Math.random() * 160 - 80);
+      nickyTargetY = Math.max(0, Math.min(H - PADDLE_H, ball.y - PADDLE_H/2 + errorMargin));
+      nickyFrozen = false;
+    }
+    nickyNextUpdate = now + 550 + Math.random() * 500;
+  }
+
+  if(!nickyFrozen){
+    const diff = nickyTargetY - nickyY;
+    const step = Math.max(-nickyMaxSpeed, Math.min(nickyMaxSpeed, diff));
+    nickyY += step;
+    nickyY = Math.max(0, Math.min(H - PADDLE_H, nickyY));
+  }
+}
+
+/* ---------- Main loop ---------- */
+function step(now){
+  if(!running) return;
+
+  updateNickyBrain(now);
+
+  ball.x += ball.vx;
+  ball.y += ball.vy;
+
+  // Top/bottom wall bounce
+  if(ball.y - BALL_R < 0){ ball.y = BALL_R; ball.vy *= -1; }
+  if(ball.y + BALL_R > H){ ball.y = H - BALL_R; ball.vy *= -1; }
+
+  // Player paddle collision (left side)
+  const youX = 18;
+  if(ball.vx < 0 && ball.x - BALL_R < youX + PADDLE_W && ball.x - BALL_R > youX &&
+     ball.y > youY && ball.y < youY + PADDLE_H){
+    ball.x = youX + PADDLE_W + BALL_R;
+    const hitPos = (ball.y - (youY + PADDLE_H/2)) / (PADDLE_H/2);
+    ball.vy = hitPos * 5.5;
+    ball.vx = Math.min(Math.abs(ball.vx) * 1.05, 10);
+  }
+
+  // Nicky paddle collision (right side)
+  const nickyX = W - 18 - PADDLE_W;
+  if(ball.vx > 0 && ball.x + BALL_R > nickyX && ball.x + BALL_R < nickyX + PADDLE_W &&
+     ball.y > nickyY && ball.y < nickyY + PADDLE_H){
+    ball.x = nickyX - BALL_R;
+    const hitPos = (ball.y - (nickyY + PADDLE_H/2)) / (PADDLE_H/2);
+    ball.vy = hitPos * 5.5;
+    ball.vx = -Math.min(Math.abs(ball.vx) * 1.05, 10);
+  }
+
+  // Scoring
+  if(ball.x < -BALL_R*2){
+    nickyScore++;
+    nickyScoreEl.textContent = `NICKY: ${nickyScore}`;
+    showCommentary(PLAYER_MISS_LINES[Math.floor(Math.random()*PLAYER_MISS_LINES.length)]);
+    afterPoint(true);
+    return;
+  }
+  if(ball.x > W + BALL_R*2){
+    youScore++;
+    youScoreEl.textContent = `YOU: ${youScore}`;
+    showCommentary(NICKY_MISS_LINES[Math.floor(Math.random()*NICKY_MISS_LINES.length)]);
+    afterPoint(false);
+    return;
+  }
+
+  draw();
+  rafId = requestAnimationFrame(step);
+}
+
+function afterPoint(nickyScored){
+  running = false;
+  if(youScore >= WIN_SCORE || nickyScore >= WIN_SCORE){
+    setTimeout(() => endMatch(), 500);
+    return;
+  }
+  resetNickyBrain();
+  setTimeout(() => {
+    serveBall(nickyScored);
+    running = true;
+    rafId = requestAnimationFrame(step);
+  }, 700);
+}
+
+function draw(){
+  ctx.clearRect(0, 0, W, H);
+
+  // Center dashed line
+  ctx.strokeStyle = 'rgba(245,233,223,0.15)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([8, 10]);
+  ctx.beginPath();
+  ctx.moveTo(W/2, 0);
+  ctx.lineTo(W/2, H);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Paddles
+  ctx.fillStyle = '#79c99e';
+  ctx.fillRect(18, youY, PADDLE_W, PADDLE_H);
+  ctx.fillStyle = '#ff7a52';
+  ctx.fillRect(W - 18 - PADDLE_W, nickyY, PADDLE_W, PADDLE_H);
+
+  // Ball
+  ctx.fillStyle = '#f2c14e';
+  ctx.beginPath();
+  ctx.arc(ball.x, ball.y, BALL_R, 0, Math.PI*2);
+  ctx.fill();
+}
+
+/* ---------- Match flow ---------- */
+function startMatch(){
+  youScore = 0; nickyScore = 0;
+  youScoreEl.textContent = 'YOU: 0';
+  nickyScoreEl.textContent = 'NICKY: 0';
+  youY = H/2 - PADDLE_H/2;
+  nickyY = H/2 - PADDLE_H/2;
+  resetNickyBrain();
+  commentaryEl.textContent = '';
+
+  introScreen.classList.add('hidden');
+  endScreen.classList.add('hidden');
+  gameScreen.classList.remove('hidden');
+
+  serveBall(Math.random() < 0.5);
+  running = true;
+  draw();
+  rafId = requestAnimationFrame(step);
+}
+
+function endMatch(){
+  if(rafId) cancelAnimationFrame(rafId);
+  gameScreen.classList.add('hidden');
+  endScreen.classList.remove('hidden');
+
+  const youWon = youScore > nickyScore;
+  endScreen.classList.toggle('nicky-won', !youWon);
+  if(youWon){
+    endTitle.textContent = `YOU BEAT NICKY, ${youScore}-${nickyScore}!`;
+    endSub.textContent = `He'll tell you he "let you win." He didn't.`;
+  } else {
+    endTitle.textContent = `NICKY WINS?! ${nickyScore}-${youScore}`;
+    endSub.textContent = `Somehow, some way, Nicky's talent showed up. Run it back.`;
+  }
+}
+
+function buildShareText(){
+  const youWon = youScore > nickyScore;
+  const line = youWon
+    ? `Wow Nicky really sucks at ping pong, I beat him ${youScore}-${nickyScore}`
+    : `Nicky actually beat me at ping pong, ${nickyScore}-${youScore}. Rematch incoming.`;
+  return `${line}\n\nhttps://stool-games.github.io/PingPongle`;
+}
+
+shareResultBtn.addEventListener('click', async () => {
+  const text = buildShareText();
+  try{
+    await navigator.clipboard.writeText(text);
+    shareConfirm.textContent = 'Copied to clipboard — go paste it wherever.';
+  }catch(err){
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try{
+      document.execCommand('copy');
+      shareConfirm.textContent = 'Copied to clipboard — go paste it wherever.';
+    }catch(e){
+      shareConfirm.textContent = 'Could not copy automatically — select the text manually.';
+    }
+    document.body.removeChild(ta);
+  }
+});
+
+startBtn.addEventListener('click', startMatch);
+playAgainBtn.addEventListener('click', () => { shareConfirm.textContent = ''; startMatch(); });
+
+draw();
+</script>
+</body>
+</html>
